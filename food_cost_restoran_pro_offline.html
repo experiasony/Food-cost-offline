@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>FOOD COST RESTORAN PRO OFFLINE</title>
+<style>
+:root{--green:#123b32;--green2:#1d6653;--bg:#f3f6f4;--card:#fff;--text:#182522;--muted:#687873;--line:#dce5e0;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px}header h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#d5e8df;font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;border:0;border-radius:9px;padding:10px 13px;background:#edf3ef;color:var(--green);font-weight:650}
+nav button.active{background:var(--green);color:white}
+main{max-width:1050px;margin:auto;padding:15px}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #183b3210}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:#f7faf8;border:1px solid var(--line);padding:13px;border-radius:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px}
+label{display:block;font-size:13px;font-weight:650;margin:9px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:9px;background:white;font:inherit;color:var(--text)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{cursor:pointer}.btn{border:0;border-radius:9px;padding:10px 13px;background:var(--green2);color:white;font-weight:650;margin:5px 4px 0 0}.btn.secondary{background:#e9f0ec;color:var(--green)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.small{padding:6px 9px;font-size:12px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#f8faf9}
+.muted{color:var(--muted);font-size:13px}.empty{padding:20px;text-align:center;color:var(--muted)}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e9f3ed;color:var(--green);font-size:12px}
+.actions{white-space:nowrap}.notice{background:#fff8e6;border:1px solid #f0dfae;padding:11px;border-radius:10px;font-size:13px;margin-bottom:12px}
+@media(max-width:560px){main{padding:10px}.row{grid-template-columns:1fr}.card{padding:12px}header{padding:15px}}
+</style></head>
+<body>
+<header><h1>🍽️ FOOD COST RESTORAN PRO</h1><p>Versi OFFLINE • Data tersimpan di perangkat ini</p></header>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="bahan">Bahan Baku</button><button data-tab="resep">Resep & HPP</button><button data-tab="laporan">Laporan</button><button data-tab="backup">Backup Data</button>
+</nav>
+<main>
+<section id="dashboard" class="panel active">
+<div class="grid">
+<div class="stat"><small>Jumlah bahan baku</small><strong id="statBahan">0</strong></div>
+<div class="stat"><small>Jumlah resep</small><strong id="statResep">0</strong></div>
+<div class="stat"><small>Total penjualan tercatat</small><strong id="statJual">Rp0</strong></div>
+<div class="stat"><small>Estimasi keuntungan</small><strong id="statUntung">Rp0</strong></div>
+</div>
+<div class="card" style="margin-top:13px"><h2>Ringkasan aplikasi</h2><p class="muted">Mulai dengan memasukkan bahan baku dan harga belinya. Setelah itu buat resep untuk menghitung HPP, food cost, dan rekomendasi harga jual.</p><span class="pill">Mode offline aktif</span></div>
+<div class="card"><h3>Catatan penting</h3><p class="muted">Data disimpan pada penyimpanan browser/perangkat yang sedang digunakan. Jangan hapus data browser sebelum melakukan backup. Untuk memindahkan data ke HP atau komputer lain, gunakan menu Backup Data.</p></div>
+</section>
+
+<section id="bahan" class="panel">
+<div class="card"><h2>Tambah / Ubah Bahan Baku</h2><input type="hidden" id="bahanId">
+<div class="row"><div><label>Nama bahan</label><input id="bahanNama" placeholder="Contoh: Beras"></div><div><label>Satuan dasar</label><select id="bahanSatuan"><option>gram</option><option>ml</option><option>pcs</option><option>kg</option><option>liter</option></select></div></div>
+<div class="row"><div><label>Jumlah saat dibeli (dalam satuan dasar)</label><input id="bahanJumlah" type="number" min="0.001" step="any" placeholder="Contoh: 1000"></div><div><label>Harga beli (Rp)</label><input id="bahanHarga" type="number" min="0" step="1" placeholder="Contoh: 15000"></div></div>
+<p class="muted">Contoh: beli beras 1 kg, pilih satuan dasar gram, isi jumlah 1000 dan harga beli Rp15.000.</p>
+<button class="btn" onclick="saveBahan()">Simpan bahan</button><button class="btn secondary" onclick="resetBahan()">Kosongkan</button></div>
+<div class="card"><h2>Daftar Bahan Baku</h2><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Satuan</th><th>Harga per satuan</th><th>Aksi</th></tr></thead><tbody id="bahanTable"></tbody></table></div></div>
+</section>
+
+<section id="resep" class="panel">
+<div class="card"><h2>Buat / Ubah Resep</h2><input type="hidden" id="resepId">
+<div class="row"><div><label>Nama menu</label><input id="resepNama" placeholder="Contoh: Nasi goreng"></div><div><label>Kategori</label><select id="resepKategori"><option>Makanan</option><option>Minuman</option><option>Lainnya</option></select></div></div>
+<div class="row"><div><label>Target food cost (%)</label><input id="targetFC" type="number" min="1" max="100" value="30"></div><div><label>Harga jual aktual (Rp)</label><input id="hargaJual" type="number" min="0" placeholder="Opsional"></div></div>
+<h3 style="margin-top:15px">Bahan dalam resep</h3><div class="row"><div><label>Pilih bahan</label><select id="pilihBahan"></select></div><div><label>Jumlah yang digunakan</label><input id="jumlahResep" type="number" min="0.001" step="any" placeholder="Contoh: 150"></div></div>
+<button class="btn secondary" onclick="addKomponen()">+ Tambah bahan ke resep</button>
+<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Bahan</th><th>Jumlah</th><th>Biaya</th><th>Aksi</th></tr></thead><tbody id="komponenTable"></tbody></table></div>
+<div class="grid" style="margin-top:12px"><div class="stat"><small>Total HPP / porsi</small><strong id="previewHpp">Rp0</strong></div><div class="stat"><small>Rekomendasi harga jual</small><strong id="previewJual">Rp0</strong></div><div class="stat"><small>Food cost aktual</small><strong id="previewFc">-</strong></div><div class="stat"><small>Untung / porsi</small><strong id="previewUntung">Rp0</strong></div></div>
+<button class="btn" onclick="saveResep()">Simpan resep</button><button class="btn secondary" onclick="resetResep()">Resep baru</button>
+</div>
+<div class="card"><h2>Daftar Resep Tersimpan</h2><div class="tablewrap"><table><thead><tr><th>Menu</th><th>HPP</th><th>Harga jual</th><th>Food cost</th><th>Aksi</th></tr></thead><tbody id="resepTable"></tbody></table></div></div>
+<div class="card"><h2>Catat Penjualan</h2><div class="row"><div><label>Pilih menu</label><select id="jualResep"></select></div><div><label>Tanggal</label><input id="jualTanggal" type="date"></div></div><div class="row"><div><label>Jumlah terjual (porsi)</label><input id="jualJumlah" type="number" min="1" value="1"></div><div><label>Harga jual per porsi (Rp)</label><input id="jualHarga" type="number" min="0"></div></div><button class="btn" onclick="catatJual()">Catat penjualan</button><p class="muted">Laporan keuntungan dihitung dari (harga jual − HPP) × jumlah terjual.</p></div>
+</section>
+
+<section id="laporan" class="panel">
+<div class="card"><h2>Laporan Keuntungan</h2><div class="row"><div><label>Periode laporan</label><select id="periode" onchange="renderLaporan()"><option value="hari">Hari ini</option><option value="bulan" selected>Bulan ini</option><option value="semua">Semua data</option></select></div><div><label>Tanggal acuan</label><input id="tanggalAcuan" type="date" onchange="renderLaporan()"></div></div>
+<div class="grid" style="margin-top:12px"><div class="stat"><small>Total omzet</small><strong id="lapOmzet">Rp0</strong></div><div class="stat"><small>Total HPP terjual</small><strong id="lapHpp">Rp0</strong></div><div class="stat"><small>Keuntungan kotor</small><strong id="lapUntung">Rp0</strong></div></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Tanggal</th><th>Menu</th><th>Jumlah</th><th>Omzet</th><th>HPP</th><th>Untung</th></tr></thead><tbody id="lapTable"></tbody></table></div></div>
+</section>
+
+<section id="backup" class="panel">
+<div class="card"><h2>Backup & Pemulihan Data</h2><p class="muted">Simpan salinan seluruh bahan baku, resep, dan catatan penjualan sebagai file JSON. Simpan file backup di tempat aman.</p>
+<button class="btn" onclick="exportData()">Unduh backup data</button>
+<label style="margin-top:18px">Pulihkan dari file backup</label><input type="file" id="importFile" accept=".json,application/json"><button class="btn secondary" onclick="importData()">Pulihkan data</button>
+<button class="btn danger" onclick="hapusSemua()">Hapus seluruh data aplikasi</button></div>
+<div class="card"><h3>Informasi penyimpanan</h3><p class="muted">Aplikasi ini bekerja tanpa koneksi internet. Data tersimpan di browser yang digunakan dan tidak otomatis tersinkron antarperangkat. Lakukan backup secara berkala.</p></div>
+</section>
+</main>
+<script>
+const KEY='foodcost_restoran_pro_offline_v1';
+let db={bahan:[],resep:[],penjualan:[]},komponen=[];
+const $=id=>document.getElementById(id);
+const rupiah=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const today=()=>new Date().toLocaleDateString('en-CA');
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)db={...db,...d}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function unitCost(b){return Number(b.harga)/(Number(b.jumlah)||1)}
+function findB(id){return db.bahan.find(x=>x.id===id)}
+function calc(){return komponen.reduce((s,k)=>{let b=findB(k.bahanId);return s+(b?unitCost(b)*Number(k.jumlah):0)},0)}
+function fc(){let h=calc(),p=Number($('hargaJual').value)||0;return p>0?h/p*100:0}
+function preview(){let h=calc(),t=Math.max(1,Number($('targetFC').value)||30),p=Number($('hargaJual').value)||0,rec=h/(t/100);$('previewHpp').textContent=rupiah(h);$('previewJual').textContent=rupiah(Math.ceil(rec/500)*500);$('previewFc').textContent=p>0?fc().toFixed(1)+'%':'-';$('previewUntung').textContent=rupiah(p-h)}
+function resetBahan(){$('bahanId').value='';$('bahanNama').value='';$('bahanJumlah').value='';$('bahanHarga').value='';$('bahanSatuan').value='gram'}
+function saveBahan(){let nama=$('bahanNama').value.trim(),jumlah=Number($('bahanJumlah').value),harga=Number($('bahanHarga').value);if(!nama||jumlah<=0||harga<0||!Number.isFinite(jumlah)||!Number.isFinite(harga))return alert('Isi nama, jumlah, dan harga dengan benar.');let id=$('bahanId').value;let obj={id:id||uid(),nama,jumlah,harga,satuan:$('bahanSatuan').value};if(id)db.bahan=db.bahan.map(x=>x.id===id?obj:x);else db.bahan.push(obj);resetBahan();save()}
+function editBahan(id){let b=findB(id);$('bahanId').value=b.id;$('bahanNama').value=b.nama;$('bahanJumlah').value=b.jumlah;$('bahanHarga').value=b.harga;$('bahanSatuan').value=b.satuan;window.scrollTo(0,0)}
+function delBahan(id){if(!confirm('Hapus bahan ini?'))return;db.bahan=db.bahan.filter(x=>x.id!==id);save()}
+function addKomponen(){let id=$('pilihBahan').value,j=Number($('jumlahResep').value);if(!id||j<=0)return alert('Pilih bahan dan isi jumlah yang benar.');komponen.push({bahanId:id,jumlah:j});$('jumlahResep').value='';renderKomponen()}
+function delKom(i){komponen.splice(i,1);renderKomponen()}
+function renderKomponen(){let tb=$('komponenTable');tb.innerHTML='';komponen.forEach((k,i)=>{let b=findB(k.bahanId);if(!b)return;let tr=document.createElement('tr');tr.innerHTML=`<td>${esc(b.nama)}</td><td>${k.jumlah} ${esc(b.satuan)}</td><td>${rupiah(unitCost(b)*k.jumlah)}</td><td><button class="btn danger small" onclick="delKom(${i})">Hapus</button></td>`;tb.appendChild(tr)});preview()}
+function resetResep(){ $('resepId').value='';$('resepNama').value='';$('resepKategori').value='Makanan';$('targetFC').value=30;$('hargaJual').value='';komponen=[];renderKomponen()}
+function saveResep(){let nama=$('resepNama').value.trim();if(!nama||!komponen.length)return alert('Isi nama menu dan tambahkan minimal satu bahan.');let h=calc(),t=Math.max(1,Number($('targetFC').value)||30),rec=Math.ceil((h/(t/100))/500)*500,p=Number($('hargaJual').value)||rec,id=$('resepId').value;let obj={id:id||uid(),nama,kategori:$('resepKategori').value,target:t,hpp:h,harga:p,komponen:komponen.map(x=>({...x}))};if(id)db.resep=db.resep.map(x=>x.id===id?obj:x);else db.resep.push(obj);resetResep();save()}
+function editResep(id){let r=db.resep.find(x=>x.id===id);$('resepId').value=r.id;$('resepNama').value=r.nama;$('resepKategori').value=r.kategori;$('targetFC').value=r.target;$('hargaJual').value=r.harga;komponen=r.komponen.map(x=>({...x}));renderKomponen();document.querySelector('[data-tab="resep"]').click();window.scrollTo(0,0)}
+function delResep(id){if(!confirm('Hapus resep ini?'))return;db.resep=db.resep.filter(x=>x.id!==id);save()}
+function catatJual(){let r=db.resep.find(x=>x.id===$('jualResep').value),n=Number($('jualJumlah').value),p=Number($('jualHarga').value);if(!r||n<=0||p<0)return alert('Pilih menu dan isi jumlah penjualan.');db.penjualan.push({id:uid(),resepId:r.id,nama:r.nama,tanggal:$('jualTanggal').value||today(),jumlah:n,harga:p||r.harga,hpp:r.hpp});$('jualJumlah').value=1;save();alert('Penjualan berhasil dicatat.')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderAll(){renderBahan();renderResep();renderDashboard();renderLaporan()}
+function renderBahan(){let tb=$('bahanTable');tb.innerHTML='';db.bahan.forEach(b=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${esc(b.nama)}</td><td>${esc(b.satuan)}</td><td>${rupiah(unitCost(b))}</td><td class="actions"><button class="btn secondary small" onclick="editBahan('${b.id}')">Edit</button><button class="btn danger small" onclick="delBahan('${b.id}')">Hapus</button></td>`;tb.appendChild(tr)});if(!db.bahan.length)tb.innerHTML='<tr><td colspan="4" class="empty">Belum ada bahan baku.</td></tr>';let s=$('pilihBahan');s.innerHTML='<option value="">-- Pilih bahan --</option>'+db.bahan.map(b=>`<option value="${b.id}">${esc(b.nama)} (${esc(b.satuan)})</option>`).join('')}
+function renderResep(){let tb=$('resepTable');tb.innerHTML='';db.resep.forEach(r=>{let f=r.harga?r.hpp/r.harga*100:0,tr=document.createElement('tr');tr.innerHTML=`<td>${esc(r.nama)}<br><span class="muted">${esc(r.kategori)}</span></td><td>${rupiah(r.hpp)}</td><td>${rupiah(r.harga)}</td><td>${f.toFixed(1)}%</td><td class="actions"><button class="btn secondary small" onclick="editResep('${r.id}')">Edit</button><button class="btn danger small" onclick="delResep('${r.id}')">Hapus</button></td>`;tb.appendChild(tr)});if(!db.resep.length)tb.innerHTML='<tr><td colspan="5" class="empty">Belum ada resep.</td></tr>';let s=$('jualResep');s.innerHTML=db.resep.map(r=>`<option value="${r.id}">${esc(r.nama)}</option>`).join('');let r=db.resep[0];$('jualHarga').value=r?r.harga:''}
+function renderDashboard(){$('statBahan').textContent=db.bahan.length;$('statResep').textContent=db.resep.length;let om=db.penjualan.reduce((s,x)=>s+x.harga*x.jumlah,0),un=db.penjualan.reduce((s,x)=>s+(x.harga-x.hpp)*x.jumlah,0);$('statJual').textContent=rupiah(om);$('statUntung').textContent=rupiah(un)}
+function renderLaporan(){if(!$('tanggalAcuan').value)$('tanggalAcuan').value=today();let mode=$('periode').value,ref=$('tanggalAcuan').value,arr=db.penjualan.filter(x=>mode==='semua'||(mode==='hari'?x.tanggal===ref:x.tanggal.slice(0,7)===ref.slice(0,7)));let om=0,h=0,u=0,tb=$('lapTable');tb.innerHTML='';arr.sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).forEach(x=>{let o=x.harga*x.jumlah,c=x.hpp*x.jumlah,g=o-c;om+=o;h+=c;u+=g;let tr=document.createElement('tr');tr.innerHTML=`<td>${x.tanggal}</td><td>${esc(x.nama)}</td><td>${x.jumlah}</td><td>${rupiah(o)}</td><td>${rupiah(c)}</td><td>${rupiah(g)}</td>`;tb.appendChild(tr)});if(!arr.length)tb.innerHTML='<tr><td colspan="6" class="empty">Belum ada penjualan pada periode ini.</td></tr>';$('lapOmzet').textContent=rupiah(om);$('lapHpp').textContent=rupiah(h);$('lapUntung').textContent=rupiah(u)}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='backup-food-cost-restoran-pro.json';a.click();URL.revokeObjectURL(url)}
+function importData(){let f=$('importFile').files[0];if(!f)return alert('Pilih file backup terlebih dahulu.');let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.bahan)||!Array.isArray(d.resep)||!Array.isArray(d.penjualan))throw Error();if(!confirm('Pulihkan data? Data saat ini akan diganti.'))return;db=d;save();alert('Data berhasil dipulihkan.')}catch(e){alert('File backup tidak valid.')}};rd.readAsText(f)}
+function hapusSemua(){if(!confirm('Yakin menghapus seluruh bahan, resep, dan penjualan? Tindakan ini tidak dapat dibatalkan.'))return;db={bahan:[],resep:[],penjualan:[]};save()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+$('targetFC').addEventListener('input',preview);$('hargaJual').addEventListener('input',preview);
+load();$('jualTanggal').value=today();$('tanggalAcuan').value=today();renderAll();renderKomponen();
+</script></body></html>
